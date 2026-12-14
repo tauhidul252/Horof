@@ -23,14 +23,14 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/Horof.png"
-  adaptive_icon_background: "#023A3E"
+  adaptive_icon_background: "#6EC7CB"
   adaptive_icon_foreground: "android/ic_launcher_adaptive.png"
   adaptive_icon_foreground_inset: 0
   web:
     generate: true
     image_path: "assets/Horof.png"
-    background_color: "#ffffff"
-    theme_color: "#ffffff"
+    background_color: "#E4FAF6"
+    theme_color: "#1484CD"
 
 flutter:
   uses-material-design: true

@@ -5,22 +5,15 @@ import 'package:in_app_review/in_app_review.dart';
 import 'about_page.dart';
 import 'alphabet_data.dart';
 import 'app_language.dart';
+import 'app_theme.dart';
 import 'audio_service.dart';
 import 'parental_gate.dart';
 import 'privacy_policy_page.dart';
 
-const SystemUiOverlayStyle _horofSystemUiStyle = SystemUiOverlayStyle(
-  statusBarColor: Colors.transparent,
-  statusBarIconBrightness: Brightness.dark,
-  statusBarBrightness: Brightness.light,
-  systemNavigationBarColor: Colors.transparent,
-  systemNavigationBarIconBrightness: Brightness.dark,
-);
-
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  SystemChrome.setSystemUIOverlayStyle(_horofSystemUiStyle);
+  SystemChrome.setSystemUIOverlayStyle(HorofTheme.systemUiStyle);
   runApp(const MyApp());
 }
 
@@ -42,7 +35,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF5A189A),
+          seedColor: HorofTheme.skyBlue,
           brightness: Brightness.light,
         ),
         fontFamily: 'Roboto',
@@ -77,14 +70,14 @@ class HorofHomePage extends StatefulWidget {
 
 class _HorofHomePageState extends State<HorofHomePage> {
   static const List<CardColorSet> _cardColors = [
-    CardColorSet(Color(0xFFFF6B6B), Color(0xFFC92A2A)),
-    CardColorSet(Color(0xFF4ECDC4), Color(0xFF0B7285)),
-    CardColorSet(Color(0xFFFFD166), Color(0xFFE67700)),
-    CardColorSet(Color(0xFF118AB2), Color(0xFF073B4C)),
-    CardColorSet(Color(0xFF9D4EDD), Color(0xFF5A189A)),
-    CardColorSet(Color(0xFF06D6A0), Color(0xFF028090)),
-    CardColorSet(Color(0xFFFF9F1C), Color(0xFFD62828)),
-    CardColorSet(Color(0xFFEF476F), Color(0xFF9E0059)),
+    CardColorSet(Color(0xFFF25F75), Color(0xFFC2324B)),
+    CardColorSet(Color(0xFF33A1E0), Color(0xFF0F6CA8)),
+    CardColorSet(Color(0xFFFFC145), Color(0xFFD68000)),
+    CardColorSet(Color(0xFF26C2B0), Color(0xFF0D8277)),
+    CardColorSet(Color(0xFF2ECC8B), Color(0xFF0E8A58)),
+    CardColorSet(Color(0xFFFF9233), Color(0xFFCC5A00)),
+    CardColorSet(Color(0xFF5C7AEA), Color(0xFF334DB5)),
+    CardColorSet(Color(0xFFE8609B), Color(0xFFB32E68)),
   ];
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -151,7 +144,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontWeight: FontWeight.w900,
-            color: Color(0xFF5A189A),
+            color: HorofTheme.primaryBlue,
             fontSize: 20,
           ),
         ),
@@ -180,7 +173,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
           ElevatedButton(
             key: const ValueKey('rate_open_store_button'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF5A189A),
+              backgroundColor: HorofTheme.primaryBlue,
               foregroundColor: Colors.white,
               minimumSize: const Size(128, 48),
               shape: RoundedRectangleBorder(
@@ -226,7 +219,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: _horofSystemUiStyle,
+      value: HorofTheme.systemUiStyle,
       child: ValueListenableBuilder<bool>(
         valueListenable: appLanguageBangla,
         builder: (context, isBangla, _) {
@@ -235,7 +228,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
             drawer: _buildDrawer(context, isBangla),
             bottomNavigationBar: Container(
               decoration: const BoxDecoration(
-                color: Color(0xFFE0F7FA),
+                color: HorofTheme.bottomBarBg,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black12,
@@ -252,7 +245,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
                     child: Text(
                       'A Product of Bangladesh 🇧🇩',
                       style: TextStyle(
-                        color: Color(0xFF5A189A),
+                        color: HorofTheme.primaryBlue,
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
@@ -266,11 +259,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
               width: double.infinity,
               height: double.infinity,
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFFE0F7FA), Color(0xFFF3E5F5)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                gradient: HorofTheme.scaffoldGradient,
               ),
               child: SafeArea(
                 bottom: false,
@@ -357,7 +346,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
               elevation: 3,
-              shadowColor: Colors.black26,
+              shadowColor: HorofTheme.primaryBlue.withValues(alpha: 0.2),
               child: InkWell(
                 key: const ValueKey('menu_button'),
                 borderRadius: BorderRadius.circular(14),
@@ -367,7 +356,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
                   height: 48,
                   child: Icon(
                     Icons.menu_rounded,
-                    color: Color(0xFF5A189A),
+                    color: HorofTheme.primaryBlue,
                     size: 26,
                   ),
                 ),
@@ -381,10 +370,14 @@ class _HorofHomePageState extends State<HorofHomePage> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(30),
-                boxShadow: const [
+                border: Border.all(
+                  color: HorofTheme.mintTeal.withValues(alpha: 0.25),
+                  width: 1.5,
+                ),
+                boxShadow: [
                   BoxShadow(
-                    color: Colors.black12,
-                    offset: Offset(0, 4),
+                    color: HorofTheme.primaryBlue.withValues(alpha: 0.1),
+                    offset: const Offset(0, 4),
                     blurRadius: 10,
                   ),
                 ],
@@ -396,7 +389,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
                   children: [
                     const Icon(
                       Icons.star_rounded,
-                      color: Color(0xFFFFD166),
+                      color: HorofTheme.sunnyGold,
                       size: 24,
                     ),
                     const SizedBox(width: 6),
@@ -405,14 +398,14 @@ class _HorofHomePageState extends State<HorofHomePage> {
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFF5A189A),
+                        color: HorofTheme.primaryBlue,
                         letterSpacing: 0.5,
                       ),
                     ),
                     const SizedBox(width: 6),
                     const Icon(
                       Icons.star_rounded,
-                      color: Color(0xFFFFD166),
+                      color: HorofTheme.sunnyGold,
                       size: 24,
                     ),
                   ],
@@ -437,15 +430,13 @@ class _HorofHomePageState extends State<HorofHomePage> {
                   height: 48,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF5A189A), Color(0xFF9D4EDD)],
-                    ),
+                    gradient: HorofTheme.heroGradient,
                     borderRadius: BorderRadius.circular(16),
-                    boxShadow: const [
+                    boxShadow: [
                       BoxShadow(
-                        color: Colors.black26,
+                        color: HorofTheme.primaryBlue.withValues(alpha: 0.28),
                         blurRadius: 6,
-                        offset: Offset(0, 3),
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
@@ -482,11 +473,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
       backgroundColor: Colors.transparent,
       child: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFE0F7FA), Color(0xFFF3E5F5)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: HorofTheme.scaffoldGradient,
         ),
         child: SafeArea(
           child: CustomScrollView(
@@ -500,33 +487,38 @@ class _HorofHomePageState extends State<HorofHomePage> {
                       margin: const EdgeInsets.all(16),
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF5A189A), Color(0xFF9D4EDD)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        gradient: HorofTheme.heroGradient,
                         borderRadius: BorderRadius.circular(24),
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
-                            color: Colors.black26,
-                            blurRadius: 12,
-                            offset: Offset(0, 6),
+                            color: HorofTheme.primaryBlue.withValues(alpha: 0.25),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),
                       child: Column(
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Colors.black26,
+                                  blurRadius: 10,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
+                            ),
                             child: Image.asset(
                               'assets/horof_logo.png',
-                              width: 70,
-                              height: 70,
-                              fit: BoxFit.cover,
+                              width: 76,
+                              height: 76,
+                              fit: BoxFit.contain,
                               errorBuilder: (context, error, stackTrace) {
                                 return const SizedBox(
-                                  width: 70,
-                                  height: 70,
+                                  width: 76,
+                                  height: 76,
                                   child: Center(
                                     child: Icon(
                                       Icons.menu_book_rounded,
@@ -564,7 +556,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
                     _buildDrawerItem(
                       itemKey: const ValueKey('drawer_rate_app'),
                       icon: Icons.star_rounded,
-                      iconColor: const Color(0xFFFFD166),
+                      iconColor: HorofTheme.sunnyGold,
                       label: isBangla ? 'অ্যাপ রেটিং দিন ⭐' : 'Rate App ⭐',
                       onTap: () {
                         Navigator.pop(context);
@@ -574,7 +566,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
                     _buildDrawerItem(
                       itemKey: const ValueKey('drawer_about_app'),
                       icon: Icons.info_rounded,
-                      iconColor: const Color(0xFF118AB2),
+                      iconColor: HorofTheme.skyBlue,
                       label: isBangla ? 'অ্যাপ সম্পর্কে' : 'About App',
                       onTap: () {
                         Navigator.pop(context);
@@ -587,7 +579,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
                     _buildDrawerItem(
                       itemKey: const ValueKey('drawer_privacy_policy'),
                       icon: Icons.shield_rounded,
-                      iconColor: const Color(0xFF06D6A0),
+                      iconColor: HorofTheme.mintTeal,
                       label: isBangla ? 'প্রাইভেসি পলিসি' : 'Privacy Policy',
                       onTap: () {
                         Navigator.pop(context);
@@ -636,7 +628,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
           elevation: 2,
-          shadowColor: Colors.black26,
+          shadowColor: HorofTheme.primaryBlue.withValues(alpha: 0.15),
           child: InkWell(
             key: itemKey,
             borderRadius: BorderRadius.circular(18),
@@ -660,7 +652,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF333333),
+                        color: Color(0xFF1F2D3D),
                       ),
                     ),
                   ),
@@ -730,7 +722,7 @@ class _AlphabetCardState extends State<AlphabetCard> {
         onTapUp: _handleTapUp,
         onTapCancel: _handleTapCancel,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 100),
+          duration: const Duration(milliseconds: 110),
           curve: Curves.easeOut,
           margin: EdgeInsets.only(top: _isPressed ? 8.0 : 0.0),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
@@ -740,7 +732,7 @@ class _AlphabetCardState extends State<AlphabetCard> {
             border: Border.all(
               color: widget.isPlaying
                   ? Colors.white
-                  : Colors.white.withValues(alpha: 0.35),
+                  : Colors.white.withValues(alpha: 0.45),
               width: widget.isPlaying ? 4 : 3,
             ),
             boxShadow: isActive
@@ -759,65 +751,81 @@ class _AlphabetCardState extends State<AlphabetCard> {
                     ),
                   ],
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Stack(
             children: [
-              Expanded(
-                flex: 3,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    widget.alphabet,
-                    style: const TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      height: 1.1,
-                      shadows: [
-                        Shadow(
-                          color: Colors.black26,
-                          offset: Offset(0, 3),
-                          blurRadius: 4,
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        widget.alphabet,
+                        style: const TextStyle(
+                          fontSize: 48,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                          height: 1.1,
+                          shadows: [
+                            Shadow(
+                              color: Colors.black26,
+                              offset: Offset(0, 3),
+                              blurRadius: 4,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Flexible(
-                flex: 2,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
+                  const SizedBox(height: 6),
+                  Flexible(
+                    flex: 2,
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Colors.black12,
+                              offset: Offset(0, 2),
+                              blurRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            widget.pronunciation,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: widget.shadowColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: BoxDecoration(
+                ],
+              ),
+              if (widget.isPlaying)
+                const Positioned(
+                  top: 2,
+                  right: 2,
+                  child: Icon(
+                    Icons.volume_up_rounded,
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Colors.black12,
-                        offset: Offset(0, 2),
-                        blurRadius: 2,
-                      ),
-                    ],
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      widget.pronunciation,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: widget.shadowColor,
-                      ),
-                    ),
+                    size: 16,
                   ),
                 ),
-              ),
             ],
           ),
         ),

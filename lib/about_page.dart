@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'alphabet_data.dart';
 import 'app_language.dart';
+import 'app_theme.dart';
 
 class AboutPage extends StatefulWidget {
   const AboutPage({super.key});
@@ -56,13 +57,7 @@ class _AboutPageState extends State<AboutPage> {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness: Brightness.dark,
-      ),
+      value: HorofTheme.systemUiStyle,
       child: ValueListenableBuilder<bool>(
         valueListenable: appLanguageBangla,
         builder: (context, isBangla, _) {
@@ -71,11 +66,7 @@ class _AboutPageState extends State<AboutPage> {
               width: double.infinity,
               height: double.infinity,
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFFE0F7FA), Color(0xFFF3E5F5)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                gradient: HorofTheme.scaffoldGradient,
               ),
               child: SafeArea(
                 child: Column(
@@ -94,7 +85,8 @@ class _AboutPageState extends State<AboutPage> {
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(14),
                               elevation: 2,
-                              shadowColor: Colors.black26,
+                              shadowColor:
+                                  HorofTheme.primaryBlue.withValues(alpha: 0.2),
                               child: InkWell(
                                 key: const ValueKey('about_back_button'),
                                 borderRadius: BorderRadius.circular(14),
@@ -104,7 +96,7 @@ class _AboutPageState extends State<AboutPage> {
                                   height: 48,
                                   child: Icon(
                                     Icons.arrow_back_ios_new_rounded,
-                                    color: Color(0xFF5A189A),
+                                    color: HorofTheme.primaryBlue,
                                     size: 20,
                                   ),
                                 ),
@@ -118,7 +110,7 @@ class _AboutPageState extends State<AboutPage> {
                               style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w900,
-                                color: Color(0xFF5A189A),
+                                color: HorofTheme.primaryBlue,
                               ),
                             ),
                           ),
@@ -155,7 +147,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 16),
         _buildInfoCard(
           icon: Icons.auto_awesome_rounded,
-          iconColor: const Color(0xFFFFD166),
+          iconColor: HorofTheme.sunnyGold,
           title: 'অ্যাপ সম্পর্কে',
           content:
               'Horof হলো শিশুদের জন্য তৈরি একটি বিশেষ আরবি বর্ণমালা শিক্ষার অ্যাপ। এই অ্যাপটির মাধ্যমে শিশুরা মজাদার রঙিন কার্ড এবং অডিও উচ্চারণের সাহায্যে সহজেই আরবি হরফগুলো শিখতে পারে। প্রতিটি হরফের সাথে বাংলা ও ইংরেজি উচ্চারণ দেওয়া আছে।',
@@ -163,7 +155,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.stars_rounded,
-          iconColor: const Color(0xFFFF9F1C),
+          iconColor: const Color(0xFFFF9233),
           title: 'মূল বৈশিষ্ট্যসমূহ',
           content:
               '✅ সম্পূর্ণ ৩০টি আরবি হরফ একসাথে\n'
@@ -179,7 +171,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.school_rounded,
-          iconColor: const Color(0xFF118AB2),
+          iconColor: HorofTheme.skyBlue,
           title: 'কেন Horof ব্যবহার করবেন?',
           content:
               '📌 সঠিক আরবি উচ্চারণ: প্রতিটি হরফের জন্য আলাদা অডিও রেকর্ডিং রয়েছে যা শিশুদের সঠিক উচ্চারণ শিখতে সাহায্য করে।\n\n'
@@ -190,7 +182,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.menu_book_rounded,
-          iconColor: const Color(0xFF9D4EDD),
+          iconColor: HorofTheme.mintTeal,
           title: 'আরবি হরফের তালিকা',
           content:
               'এই অ্যাপে মোট ৩০টি আরবি হরফ রয়েছে:\n\n'
@@ -199,7 +191,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.person_rounded,
-          iconColor: const Color(0xFF06D6A0),
+          iconColor: const Color(0xFF2ECC8B),
           title: 'ডেভেলপার ও যোগাযোগ',
           content:
               '👨‍💻 ডেভেলপার: তৌহিদুল ইসলাম\n'
@@ -213,7 +205,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.child_care_rounded,
-          iconColor: const Color(0xFFEF476F),
+          iconColor: HorofTheme.coralPink,
           title: 'বয়সসীমা ও নিরাপত্তা',
           content:
               '👶 উপযুক্ত বয়স: ৩ বছর ও তার উপরে\n'
@@ -226,7 +218,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.update_rounded,
-          iconColor: const Color(0xFF4ECDC4),
+          iconColor: HorofTheme.mintTeal,
           title: 'ভার্সন তথ্য',
           content:
               '📱 বর্তমান ভার্সন: $_version\n'
@@ -235,7 +227,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.favorite_rounded,
-          iconColor: const Color(0xFFFF6B6B),
+          iconColor: HorofTheme.coralPink,
           title: 'আমাদের অনুপ্রেরণা',
           content:
               'প্রতিটি মুসলিম শিশুর স্বপ্ন হলো কুরআন পড়তে শেখা। কিন্তু আরবি হরফ না জানলে সেই স্বপ্ন পূরণ করা কঠিন। Horof অ্যাপটি তৈরি হয়েছে সেই প্রথম পদক্ষেপটা সহজ করে দেওয়ার জন্য — যাতে শিশুরা খেলার ছলে আরবি হরফ শিখতে পারে এবং কুরআন পড়ার পথে এগিয়ে যেতে পারে।',
@@ -254,7 +246,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 16),
         _buildInfoCard(
           icon: Icons.auto_awesome_rounded,
-          iconColor: const Color(0xFFFFD166),
+          iconColor: HorofTheme.sunnyGold,
           title: 'About the App',
           content:
               'Horof is a dedicated Arabic alphabet learning app designed for children. Through this app, children can easily learn Arabic letters using fun, colorful cards and clear audio pronunciation. Each letter includes both Bangla and English pronunciation.',
@@ -262,7 +254,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.stars_rounded,
-          iconColor: const Color(0xFFFF9F1C),
+          iconColor: const Color(0xFFFF9233),
           title: 'Key Features',
           content:
               '✅ All 30 Arabic letters in one place\n'
@@ -278,7 +270,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.school_rounded,
-          iconColor: const Color(0xFF118AB2),
+          iconColor: HorofTheme.skyBlue,
           title: 'Why Use Horof?',
           content:
               '📌 Correct Arabic Pronunciation: Each letter has its own audio recording to help children learn accurate pronunciation.\n\n'
@@ -289,7 +281,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.menu_book_rounded,
-          iconColor: const Color(0xFF9D4EDD),
+          iconColor: HorofTheme.mintTeal,
           title: 'Arabic Letters Included',
           content:
               'This app includes all 30 Arabic letters:\n\n'
@@ -298,7 +290,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.person_rounded,
-          iconColor: const Color(0xFF06D6A0),
+          iconColor: const Color(0xFF2ECC8B),
           title: 'Developer & Contact Info',
           content:
               '👨‍💻 Developer: Tauhidul Islam\n'
@@ -312,7 +304,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.child_care_rounded,
-          iconColor: const Color(0xFFEF476F),
+          iconColor: HorofTheme.coralPink,
           title: 'Age Rating & Child Safety',
           content:
               '👶 Suitable Age: 3 years and above\n'
@@ -325,7 +317,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.update_rounded,
-          iconColor: const Color(0xFF4ECDC4),
+          iconColor: HorofTheme.mintTeal,
           title: 'Version Info',
           content:
               '📱 Current Version: $_version\n'
@@ -334,7 +326,7 @@ class _AboutPageState extends State<AboutPage> {
         const SizedBox(height: 12),
         _buildInfoCard(
           icon: Icons.favorite_rounded,
-          iconColor: const Color(0xFFFF6B6B),
+          iconColor: HorofTheme.coralPink,
           title: 'Our Inspiration',
           content:
               'Every Muslim child dreams of learning to read the Quran. Without knowing the Arabic alphabet, that journey is hard to begin. Horof was created to make that first step simple and joyful — so children can learn the Arabic letters through play.',
@@ -352,8 +344,8 @@ class _AboutPageState extends State<AboutPage> {
       child: OutlinedButton.icon(
         onPressed: () => _copyEmail(isBangla),
         style: OutlinedButton.styleFrom(
-          foregroundColor: const Color(0xFF5A189A),
-          side: const BorderSide(color: Color(0xFF5A189A)),
+          foregroundColor: HorofTheme.primaryBlue,
+          side: const BorderSide(color: HorofTheme.primaryBlue),
           minimumSize: const Size(140, 44),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -371,51 +363,43 @@ class _AboutPageState extends State<AboutPage> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 24),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF5A189A), Color(0xFF9D4EDD)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: HorofTheme.heroGradient,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Colors.black26,
+            color: HorofTheme.primaryBlue.withValues(alpha: 0.25),
             blurRadius: 16,
-            offset: Offset(0, 8),
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Column(
         children: [
           Container(
-            width: 90,
-            height: 90,
+            width: 96,
+            height: 96,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              color: Colors.white.withValues(alpha: 0.15),
               boxShadow: const [
                 BoxShadow(
                   color: Colors.black26,
-                  blurRadius: 10,
+                  blurRadius: 12,
                   offset: Offset(0, 4),
                 ),
               ],
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: Image.asset(
-                'assets/horof_logo.png',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return const Center(
-                    child: Icon(
-                      Icons.menu_book_rounded,
-                      color: Colors.white,
-                      size: 40,
-                    ),
-                  );
-                },
-              ),
+            child: Image.asset(
+              'assets/horof_logo.png',
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) {
+                return const Center(
+                  child: Icon(
+                    Icons.menu_book_rounded,
+                    color: Colors.white,
+                    size: 40,
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(height: 16),
@@ -441,7 +425,7 @@ class _AboutPageState extends State<AboutPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
+              color: Colors.white.withValues(alpha: 0.22),
               borderRadius: BorderRadius.circular(20),
             ),
             child: FittedBox(
@@ -506,7 +490,7 @@ class _AboutPageState extends State<AboutPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.18),
+        color: Colors.white.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -539,8 +523,12 @@ class _AboutPageState extends State<AboutPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 3)),
+        boxShadow: [
+          BoxShadow(
+            color: HorofTheme.primaryBlue.withValues(alpha: 0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
         ],
       ),
       child: Column(
@@ -551,7 +539,7 @@ class _AboutPageState extends State<AboutPage> {
               Container(
                 padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.12),
+                  color: iconColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: iconColor, size: 22),
@@ -563,7 +551,7 @@ class _AboutPageState extends State<AboutPage> {
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF222222),
+                    color: Color(0xFF1F2D3D),
                   ),
                 ),
               ),
@@ -590,16 +578,16 @@ class _AboutPageState extends State<AboutPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFD166).withValues(alpha: 0.12),
+        color: HorofTheme.sunnyGold.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0xFFFFD166).withValues(alpha: 0.5),
+          color: HorofTheme.sunnyGold.withValues(alpha: 0.55),
           width: 1.5,
         ),
       ),
       child: Row(
         children: [
-          const Icon(Icons.star_rounded, color: Color(0xFFE67700), size: 32),
+          const Icon(Icons.star_rounded, color: Color(0xFFD68000), size: 32),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -608,7 +596,7 @@ class _AboutPageState extends State<AboutPage> {
                   : 'For Parents: If your family enjoys Horof, you can rate it on Google Play via "Rate App" in the menu.',
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
-                color: Color(0xFFE67700),
+                color: Color(0xFFB36800),
                 fontSize: 13,
                 height: 1.5,
               ),

@@ -89,6 +89,11 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('alphabet_card_0')));
     await tester.pump();
     expect(audio.playedAssets, ['audio/alif.mp3']);
+    expect(find.byIcon(Icons.volume_up_rounded), findsOneWidget);
+
+    audio.emitComplete();
+    await tester.pump();
+    expect(find.byIcon(Icons.volume_up_rounded), findsNothing);
 
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('alphabet_card_29')),

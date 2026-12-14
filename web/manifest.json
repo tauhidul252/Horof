@@ -1,11 +1,11 @@
 {
-    "name": "horof",
-    "short_name": "horof",
+    "name": "Horof",
+    "short_name": "Horof",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#ffffff",
-    "theme_color": "#ffffff",
-    "description": "A new Flutter project.",
+    "background_color": "#E4FAF6",
+    "theme_color": "#1484CD",
+    "description": "Horof - Interactive Arabic Alphabet Learning App for Children",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

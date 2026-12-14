@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'app_theme.dart';
 
 /// Represents a simple math challenge used for the Google Play Families
 /// compliant Parental Gate.
@@ -105,12 +106,12 @@ class _ParentalGateDialogState extends State<_ParentalGateDialog> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF5A189A).withValues(alpha: 0.1),
+              color: HorofTheme.skyBlue.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.lock_outline_rounded,
-              color: Color(0xFF5A189A),
+              color: HorofTheme.primaryBlue,
               size: 28,
             ),
           ),
@@ -120,7 +121,7 @@ class _ParentalGateDialogState extends State<_ParentalGateDialog> {
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontWeight: FontWeight.w900,
-              color: Color(0xFF5A189A),
+              color: HorofTheme.primaryBlue,
               fontSize: 20,
             ),
           ),
@@ -141,7 +142,7 @@ class _ParentalGateDialogState extends State<_ParentalGateDialog> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF3E5F5),
+                color: HorofTheme.softSurfaceTint,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
@@ -150,7 +151,7 @@ class _ParentalGateDialogState extends State<_ParentalGateDialog> {
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF5A189A),
+                  color: HorofTheme.primaryBlue,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -168,14 +169,17 @@ class _ParentalGateDialogState extends State<_ParentalGateDialog> {
                 hintText: isBangla ? 'উত্তর লিখুন' : 'Enter answer',
                 errorText: _errorText,
                 filled: true,
-                fillColor: const Color(0xFFF8F9FA),
+                fillColor: const Color(0xFFF6FBFE),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFFDDD6FE)),
+                  borderSide: const BorderSide(color: Color(0xFFBDE3F8)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFF5A189A), width: 2),
+                  borderSide: const BorderSide(
+                    color: HorofTheme.primaryBlue,
+                    width: 2,
+                  ),
                 ),
               ),
               onSubmitted: (_) => _verify(),
@@ -201,7 +205,7 @@ class _ParentalGateDialogState extends State<_ParentalGateDialog> {
         ElevatedButton(
           key: const ValueKey('parental_gate_submit'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF5A189A),
+            backgroundColor: HorofTheme.primaryBlue,
             foregroundColor: Colors.white,
             minimumSize: const Size(112, 48),
             shape: RoundedRectangleBorder(
