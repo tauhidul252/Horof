@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'alphabet_data.dart';
 import 'app_language.dart';
 
 class AboutPage extends StatefulWidget {
@@ -11,6 +13,7 @@ class AboutPage extends StatefulWidget {
 }
 
 class _AboutPageState extends State<AboutPage> {
+  static const String _contactEmail = 'tauhidulislam252@gmail.com';
   String _version = '1.0.0';
 
   @override
@@ -27,110 +30,144 @@ class _AboutPageState extends State<AboutPage> {
     } catch (_) {}
   }
 
+  Future<void> _copyEmail(bool isBangla) async {
+    await Clipboard.setData(const ClipboardData(text: _contactEmail));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isBangla
+              ? 'ইমেইল কপি করা হয়েছে: $_contactEmail'
+              : 'Email copied: $_contactEmail',
+        ),
+      ),
+    );
+  }
+
+  String _formattedLetterList({required bool isBangla}) {
+    return arabicAlphabetList
+        .map(
+          (letter) =>
+              '${letter.arabic} (${letter.pronunciation(isBangla: isBangla)})',
+        )
+        .join(' • ');
+  }
+
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: appLanguageBangla,
-      builder: (context, isBangla, _) {
-        return Scaffold(
-          body: Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFFE0F7FA), Color(0xFFF3E5F5)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: ValueListenableBuilder<bool>(
+        valueListenable: appLanguageBangla,
+        builder: (context, isBangla, _) {
+          return Scaffold(
+            body: Container(
+              width: double.infinity,
+              height: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFFE0F7FA), Color(0xFFF3E5F5)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
               ),
-            ),
-            child: SafeArea(
-              child: Column(
-                children: [
-                  // Header
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 16,
-                      horizontal: 16,
-                    ),
-                    child: Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
+              child: SafeArea(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 16,
+                        horizontal: 16,
+                      ),
+                      child: Row(
+                        children: [
+                          Semantics(
+                            button: true,
+                            label: isBangla ? 'পেছনে যান' : 'Back',
+                            child: Material(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(14),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Colors.black12,
-                                  blurRadius: 8,
-                                  offset: Offset(0, 3),
+                              elevation: 2,
+                              shadowColor: Colors.black26,
+                              child: InkWell(
+                                key: const ValueKey('about_back_button'),
+                                borderRadius: BorderRadius.circular(14),
+                                onTap: () => Navigator.pop(context),
+                                child: const SizedBox(
+                                  width: 48,
+                                  height: 48,
+                                  child: Icon(
+                                    Icons.arrow_back_ios_new_rounded,
+                                    color: Color(0xFF5A189A),
+                                    size: 20,
+                                  ),
                                 ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.arrow_back_ios_rounded,
-                              color: Color(0xFF5A189A),
-                              size: 20,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            isBangla ? 'অ্যাপ সম্পর্কে' : 'About App',
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF5A189A),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              isBangla ? 'অ্যাপ সম্পর্কে' : 'About App',
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF5A189A),
+                              ),
                             ),
                           ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 720),
+                            child: isBangla
+                                ? _buildBanglaContent()
+                                : _buildEnglishContent(),
+                          ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                  // Content
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                      child: isBangla
-                          ? _buildBanglaContent()
-                          : _buildEnglishContent(),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
   Widget _buildBanglaContent() {
     return Column(
       children: [
-        // Hero Section
-        _buildHeroCard(),
+        _buildHeroCard(isBangla: true),
         const SizedBox(height: 16),
-
         _buildInfoCard(
           icon: Icons.auto_awesome_rounded,
           iconColor: const Color(0xFFFFD166),
           title: 'অ্যাপ সম্পর্কে',
           content:
-              'Horof হলো শিশুদের জন্য তৈরি একটি বিশেষ আরবি বর্ণমালা শিক্ষার অ্যাপ। এই অ্যাপটির মাধ্যমে শিশুরা মজাদার রঙিন কার্ড এবং অডিও উচ্চারণের সাহায্যে সহজেই আরবি হরফগুলো শিখতে পারে। প্রতিটি হরফের সাথে বাংলায় উচ্চারণ দেওয়া আছে, যা বাংলাভাষী শিশুদের শেখাকে আরো সহজ করে তোলে।',
+              'Horof হলো শিশুদের জন্য তৈরি একটি বিশেষ আরবি বর্ণমালা শিক্ষার অ্যাপ। এই অ্যাপটির মাধ্যমে শিশুরা মজাদার রঙিন কার্ড এবং অডিও উচ্চারণের সাহায্যে সহজেই আরবি হরফগুলো শিখতে পারে। প্রতিটি হরফের সাথে বাংলা ও ইংরেজি উচ্চারণ দেওয়া আছে।',
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.stars_rounded,
           iconColor: const Color(0xFFFF9F1C),
           title: 'মূল বৈশিষ্ট্যসমূহ',
           content:
               '✅ সম্পূর্ণ ৩০টি আরবি হরফ একসাথে\n'
-              '✅ প্রতিটি হরফের বাংলায় উচ্চারণ\n'
+              '✅ প্রতিটি হরফের বাংলা ও ইংরেজি উচ্চারণ\n'
               '✅ স্পষ্ট ও শুদ্ধ অডিও উচ্চারণ\n'
               '✅ রঙিন ও আকর্ষণীয় 3D কার্ড ডিজাইন\n'
               '✅ কার্ড চাপলে অডিও বাজে\n'
@@ -140,7 +177,6 @@ class _AboutPageState extends State<AboutPage> {
               '✅ ডান থেকে বামে আরবি বিন্যাস (RTL)',
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.school_rounded,
           iconColor: const Color(0xFF118AB2),
@@ -149,62 +185,54 @@ class _AboutPageState extends State<AboutPage> {
               '📌 সঠিক আরবি উচ্চারণ: প্রতিটি হরফের জন্য আলাদা অডিও রেকর্ডিং রয়েছে যা শিশুদের সঠিক উচ্চারণ শিখতে সাহায্য করে।\n\n'
               '📌 আকর্ষণীয় ডিজাইন: রঙিন 3D কার্ড শিশুদের মনোযোগ ধরে রাখে এবং শেখাকে আনন্দময় করে তোলে।\n\n'
               '📌 অফলাইন ব্যবহার: একবার ডাউনলোড করলেই সবসময় ব্যবহার করা যাবে, ইন্টারনেটের প্রয়োজন নেই।\n\n'
-              '📌 নিরাপদ ও পরিষ্কার: কোনো বিজ্ঞাপন, বাহ্যিক লিঙ্ক বা বিরক্তিকর পপ-আপ নেই।',
+              '📌 নিরাপদ ও পরিষ্কার: কোনো বিজ্ঞাপন, ট্র্যাকিং বা পপ-আপ নেই। গুগল প্লে স্টোর রেটিং অংশটি অভিভাবক যাচাইকরণ (Parental Gate) দ্বারা সুরক্ষিত।',
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.menu_book_rounded,
           iconColor: const Color(0xFF9D4EDD),
           title: 'আরবি হরফের তালিকা',
           content:
               'এই অ্যাপে মোট ৩০টি আরবি হরফ রয়েছে:\n\n'
-              'ا (আলিফ) • ب (বা) • ت (তা) • ث (ছা) • ج (জীম) • ح (হা) • خ (খা) • د (দাল) • ذ (যাল) • ر (রা) • ز (যা) • س (সীন) • ش (শীন) • ص (সোয়াদ) • ض (দোয়াদ) • ط (তোয়া) • ظ (যোয়া) • ع (আইন) • غ (গাইন) • ف (ফা) • ق (ক্বাফ) • ك (কাফ) • ل (লাম) • م (মীম) • ن (নুন) • و (ওয়াও) • ه (হা) • لا (লাম আলিফ) • ء (হামজা) • ي (ইয়া)',
+              '${_formattedLetterList(isBangla: true)}',
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.person_rounded,
           iconColor: const Color(0xFF06D6A0),
-          title: 'ডেভলপার তথ্য',
+          title: 'ডেভেলপার ও যোগাযোগ',
           content:
-              '👨‍💻 ডেভলপার: তৌহিদুল ইসলাম\n'
+              '👨‍💻 ডেভেলপার: তৌহিদুল ইসলাম\n'
+              '📧 ইমেইল: $_contactEmail\n'
               '🌍 দেশ: বাংলাদেশ\n'
               '📱 অ্যাপের ধরন: শিশু শিক্ষামূলক\n'
-              '📦 প্যাকেজ নাম: com.tauhidul.horof\n'
               '🗓️ প্রকাশের বছর: ২০২৬\n\n'
-              'এই অ্যাপটি মুসলিম শিশুদের কুরআন পড়ার প্রস্তুতি হিসেবে আরবি বর্ণমালা শেখার সুযোগ দেওয়ার লক্ষ্যে তৈরি করা হয়েছে।',
+              'এই অ্যাপটি শিশুদের কুরআন পড়ার প্রস্তুতি হিসেবে আরবি বর্ণমালা শেখার সুযোগ দেওয়ার লক্ষ্যে তৈরি করা হয়েছে।',
+          trailing: _buildCopyEmailButton(isBangla: true),
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.child_care_rounded,
           iconColor: const Color(0xFFEF476F),
-          title: 'বয়সসীমা ও রেটিং',
+          title: 'বয়সসীমা ও নিরাপত্তা',
           content:
               '👶 উপযুক্ত বয়স: ৩ বছর ও তার উপরে\n'
               '🔞 কন্টেন্ট রেটিং: সকলের জন্য (Everyone)\n'
-              '🛡️ শিশু নিরাপত্তা: COPPA সম্মত\n'
+              '🛡️ শিশু নিরাপত্তা: COPPA ও Google Play Families নীতিমালা অনুসরণ করে\n'
               '📵 ডেটা সংগ্রহ: কোনো ব্যক্তিগত তথ্য সংগ্রহ হয় না\n'
-              '🚫 বিজ্ঞাপন: কোনো বিজ্ঞাপন নেই\n'
+              '🚫 বিজ্ঞাপন: কোনো বিজ্ঞাপন বা ইন-অ্যাপ কেনাকাটা নেই\n'
               '💰 মূল্য: সম্পূর্ণ বিনামূল্যে',
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.update_rounded,
           iconColor: const Color(0xFF4ECDC4),
           title: 'ভার্সন তথ্য',
           content:
               '📱 বর্তমান ভার্সন: $_version\n'
-              '🛠️ ন্যূনতম অ্যান্ড্রয়েড: Android 5.0 (API 21)\n'
-              '🎯 লক্ষ্য অ্যান্ড্রয়েড: Android 14+\n'
-              '📐 আর্কিটেকচার: ARM64, ARMv7, x86_64\n'
-              '🔧 প্রযুক্তি: Flutter (Dart)\n'
-              '📦 ফাইল সাইজ: প্রায় ৪০ MB',
+              '🤖 সমর্থিত ডিভাইস: Android 7.0 বা তার উপরে',
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.favorite_rounded,
           iconColor: const Color(0xFFFF6B6B),
@@ -212,9 +240,8 @@ class _AboutPageState extends State<AboutPage> {
           content:
               'প্রতিটি মুসলিম শিশুর স্বপ্ন হলো কুরআন পড়তে শেখা। কিন্তু আরবি হরফ না জানলে সেই স্বপ্ন পূরণ করা কঠিন। Horof অ্যাপটি তৈরি হয়েছে সেই প্রথম পদক্ষেপটা সহজ করে দেওয়ার জন্য — যাতে শিশুরা খেলার ছলে আরবি হরফ শিখতে পারে এবং কুরআন পড়ার পথে এগিয়ে যেতে পারে।',
         ),
-
         const SizedBox(height: 20),
-        _buildVersionBadge(),
+        _buildVersionBadge(isBangla: true),
         const SizedBox(height: 20),
       ],
     );
@@ -223,115 +250,123 @@ class _AboutPageState extends State<AboutPage> {
   Widget _buildEnglishContent() {
     return Column(
       children: [
-        _buildHeroCard(),
+        _buildHeroCard(isBangla: false),
         const SizedBox(height: 16),
-
         _buildInfoCard(
           icon: Icons.auto_awesome_rounded,
           iconColor: const Color(0xFFFFD166),
           title: 'About the App',
           content:
-              'Horof is a special Arabic alphabet learning app designed for children. Through this app, children can easily learn Arabic letters using fun, colorful cards and audio pronunciation. Each letter includes its pronunciation in Bengali, making learning even easier for Bengali-speaking children.',
+              'Horof is a dedicated Arabic alphabet learning app designed for children. Through this app, children can easily learn Arabic letters using fun, colorful cards and clear audio pronunciation. Each letter includes both Bangla and English pronunciation.',
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.stars_rounded,
           iconColor: const Color(0xFFFF9F1C),
           title: 'Key Features',
           content:
               '✅ All 30 Arabic letters in one place\n'
-              '✅ Bengali pronunciation for each letter\n'
+              '✅ Bangla and English pronunciation for each letter\n'
               '✅ Clear and accurate audio pronunciation\n'
-              '✅ Colorful and attractive 3D card design\n'
-              '✅ Tap a card to hear the audio\n'
-              '✅ Works completely without internet\n'
+              '✅ Colorful and engaging 3D card design\n'
+              '✅ Tap any card to hear its pronunciation\n'
+              '✅ Works 100% offline without internet\n'
               '✅ No ads, completely free\n'
               '✅ Child-friendly simple interface\n'
               '✅ Right-to-left Arabic layout (RTL)',
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.school_rounded,
           iconColor: const Color(0xFF118AB2),
           title: 'Why Use Horof?',
           content:
-              '📌 Correct Arabic Pronunciation: Each letter has its own audio recording that helps children learn proper pronunciation.\n\n'
+              '📌 Correct Arabic Pronunciation: Each letter has its own audio recording to help children learn accurate pronunciation.\n\n'
               '📌 Engaging Design: Colorful 3D cards keep children\'s attention and make learning enjoyable.\n\n'
-              '📌 Offline Use: Once downloaded, it can be used anytime — no internet needed.\n\n'
-              '📌 Safe & Clean: No advertisements, external links, or annoying pop-ups.',
+              '📌 Offline Use: Once installed, it works anytime — no internet needed.\n\n'
+              '📌 Safe & Clean: No advertisements, tracking, or pop-ups. The Google Play rating link is protected behind a Parental Gate.',
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.menu_book_rounded,
           iconColor: const Color(0xFF9D4EDD),
           title: 'Arabic Letters Included',
           content:
               'This app includes all 30 Arabic letters:\n\n'
-              'ا (Alif) • ب (Ba) • ت (Ta) • ث (Tha) • ج (Jeem) • ح (Ha) • خ (Kha) • د (Dal) • ذ (Zal) • ر (Ra) • ز (Za) • س (Seen) • ش (Sheen) • ص (Sad) • ض (Dad) • ط (Ta) • ظ (Za) • ع (Ain) • غ (Ghain) • ف (Fa) • ق (Qaf) • ك (Kaf) • ل (Lam) • م (Meem) • ن (Noon) • و (Waw) • ه (Ha) • لا (Lam Alif) • ء (Hamza) • ي (Ya)',
+              '${_formattedLetterList(isBangla: false)}',
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.person_rounded,
           iconColor: const Color(0xFF06D6A0),
-          title: 'Developer Info',
+          title: 'Developer & Contact Info',
           content:
               '👨‍💻 Developer: Tauhidul Islam\n'
+              '📧 Email: $_contactEmail\n'
               '🌍 Country: Bangladesh\n'
               '📱 App Type: Children\'s Educational\n'
-              '📦 Package Name: com.tauhidul.horof\n'
               '🗓️ Release Year: 2026\n\n'
-              'This app was created to give Muslim children the opportunity to learn the Arabic alphabet as a foundation for reading the Quran.',
+              'This app was created to help children learn the Arabic alphabet as a joyful foundation for reading the Quran.',
+          trailing: _buildCopyEmailButton(isBangla: false),
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.child_care_rounded,
           iconColor: const Color(0xFFEF476F),
-          title: 'Age Rating & Content',
+          title: 'Age Rating & Child Safety',
           content:
               '👶 Suitable Age: 3 years and above\n'
               '🔞 Content Rating: Everyone\n'
-              '🛡️ Child Safety: COPPA Compliant\n'
-              '📵 Data Collection: No personal data collected\n'
-              '🚫 Advertisements: No ads\n'
+              '🛡️ Child Safety: Complies with COPPA & Google Play Families Policy\n'
+              '📵 Data Collection: Zero personal data collected\n'
+              '🚫 Advertisements: No ads or in-app purchases\n'
               '💰 Price: Completely Free',
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.update_rounded,
           iconColor: const Color(0xFF4ECDC4),
-          title: 'Version Information',
+          title: 'Version Info',
           content:
               '📱 Current Version: $_version\n'
-              '🛠️ Minimum Android: Android 5.0 (API 21)\n'
-              '🎯 Target Android: Android 14+\n'
-              '📐 Architecture: ARM64, ARMv7, x86_64\n'
-              '🔧 Technology: Flutter (Dart)\n'
-              '📦 File Size: Approximately 40 MB',
+              '🤖 Supported Android: Android 7.0 and above',
         ),
         const SizedBox(height: 12),
-
         _buildInfoCard(
           icon: Icons.favorite_rounded,
           iconColor: const Color(0xFFFF6B6B),
           title: 'Our Inspiration',
           content:
-              'Every Muslim child dreams of learning to read the Quran. But without knowing the Arabic alphabet, that dream is hard to fulfill. Horof was created to make that first step easier — so children can learn the Arabic alphabet in a playful way and move forward on the path to reading the Quran.',
+              'Every Muslim child dreams of learning to read the Quran. Without knowing the Arabic alphabet, that journey is hard to begin. Horof was created to make that first step simple and joyful — so children can learn the Arabic letters through play.',
         ),
-
         const SizedBox(height: 20),
-        _buildVersionBadge(),
+        _buildVersionBadge(isBangla: false),
         const SizedBox(height: 20),
       ],
     );
   }
 
-  Widget _buildHeroCard() {
+  Widget _buildCopyEmailButton({required bool isBangla}) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: OutlinedButton.icon(
+        onPressed: () => _copyEmail(isBangla),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: const Color(0xFF5A189A),
+          side: const BorderSide(color: Color(0xFF5A189A)),
+          minimumSize: const Size(140, 44),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+        icon: const Icon(Icons.copy_rounded, size: 18),
+        label: Text(
+          isBangla ? 'ইমেইল কপি করুন' : 'Copy Email',
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeroCard({required bool isBangla}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 24),
@@ -369,28 +404,14 @@ class _AboutPageState extends State<AboutPage> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: Image.asset(
-                'assets/Horof.png',
+                'assets/horof_logo.png',
                 fit: BoxFit.cover,
-                frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                  if (wasSynchronouslyLoaded) return child;
-                  return frame != null
-                      ? child
-                      : const Center(
-                          child: Text(
-                            'Loading...',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        );
-                },
                 errorBuilder: (context, error, stackTrace) {
                   return const Center(
-                    child: Text(
-                      'Error',
-                      style: TextStyle(color: Colors.red, fontSize: 12),
+                    child: Icon(
+                      Icons.menu_book_rounded,
+                      color: Colors.white,
+                      size: 40,
                     ),
                   );
                 },
@@ -409,9 +430,7 @@ class _AboutPageState extends State<AboutPage> {
           ),
           const SizedBox(height: 4),
           Text(
-            appLanguageBangla.value
-                ? 'আরবি হরফ শেখার অ্যাপ'
-                : 'Arabic Alphabet Learning App',
+            isBangla ? 'আরবি হরফ শেখার অ্যাপ' : 'Arabic Alphabet Learning App',
             style: const TextStyle(
               color: Colors.white70,
               fontSize: 14,
@@ -437,7 +456,7 @@ class _AboutPageState extends State<AboutPage> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    appLanguageBangla.value
+                    isBangla
                         ? 'ভার্সন $_version  •  বিনামূল্যে  •  বিজ্ঞাপনমুক্ত'
                         : 'Version $_version  •  Free  •  Ad-Free',
                     style: const TextStyle(
@@ -451,7 +470,6 @@ class _AboutPageState extends State<AboutPage> {
             ),
           ),
           const SizedBox(height: 12),
-          // Stats Row
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
@@ -459,22 +477,22 @@ class _AboutPageState extends State<AboutPage> {
               children: [
                 _buildStatChip(
                   icon: Icons.menu_book_rounded,
-                  label: appLanguageBangla.value ? '৩০ হরফ' : '30 Letters',
+                  label: isBangla ? '৩০ হরফ' : '30 Letters',
                 ),
                 const SizedBox(width: 12),
                 _buildStatChip(
                   icon: Icons.volume_up_rounded,
-                  label: appLanguageBangla.value ? 'অডিও' : 'Audio',
+                  label: isBangla ? 'অডিও' : 'Audio',
                 ),
                 const SizedBox(width: 12),
                 _buildStatChip(
                   icon: Icons.wifi_off_rounded,
-                  label: appLanguageBangla.value ? 'অফলাইন' : 'Offline',
+                  label: isBangla ? 'অফলাইন' : 'Offline',
                 ),
                 const SizedBox(width: 12),
                 _buildStatChip(
                   icon: Icons.child_care_rounded,
-                  label: appLanguageBangla.value ? 'বয়স ৩+' : 'Age 3+',
+                  label: isBangla ? 'বয়স ৩+' : 'Age 3+',
                 ),
               ],
             ),
@@ -513,6 +531,7 @@ class _AboutPageState extends State<AboutPage> {
     required Color iconColor,
     required String title,
     required String content,
+    Widget? trailing,
   }) {
     return Container(
       width: double.infinity,
@@ -561,12 +580,13 @@ class _AboutPageState extends State<AboutPage> {
               height: 1.75,
             ),
           ),
+          ?trailing,
         ],
       ),
     );
   }
 
-  Widget _buildVersionBadge() {
+  Widget _buildVersionBadge({required bool isBangla}) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -583,9 +603,9 @@ class _AboutPageState extends State<AboutPage> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              appLanguageBangla.value
-                  ? 'Horof ভালো লাগলে একটি রেটিং দিন! এটি আমাদের আরো ভালো করতে অনুপ্রাণিত করে।'
-                  : 'If you enjoy Horof, please leave a rating! It motivates us to keep improving.',
+              isBangla
+                  ? 'অভিভাবকদের জন্য: Horof ভালো লাগলে মেনু থেকে "অ্যাপ রেটিং দিন" অপশনে গিয়ে প্লে স্টোরে রেটিং দিতে পারেন।'
+                  : 'For Parents: If your family enjoys Horof, you can rate it on Google Play via "Rate App" in the menu.',
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
                 color: Color(0xFFE67700),
