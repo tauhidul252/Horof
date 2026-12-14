@@ -148,7 +148,7 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
           content:
               'এই অ্যাপ COPPA, GDPR-K এবং Google Play Families Policy অনুসরণ করে।\n\n'
               '• কোনো অ্যাকাউন্ট/লগইন, চ্যাট, বিজ্ঞাপন বা ইন-অ্যাপ কেনাকাটা নেই\n'
-              '• Google Play Store-এ রেটিং দেওয়ার বাহ্যিক লিঙ্কটি অভিভাবক যাচাইকরণ (Parental Gate) দ্বারা সুরক্ষিত',
+              '• Google Play Store-এ রেটিং দেওয়ার অপশন ছাড়া আর কোনো বাহ্যিক লিঙ্ক নেই',
         ),
         const SizedBox(height: 12),
         _buildSection(
@@ -156,7 +156,7 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
           iconColor: const Color(0xFF2ECC8B),
           title: '৪. তৃতীয় পক্ষ ও পলিসি পরিবর্তন',
           content:
-              'কোনো তথ্য তৃতীয় পক্ষের সাথে শেয়ার বা বিক্রি করা হয় না। কেবল অভিভাবক Parental Gate সমাধান করে Google Play Store-এ গেলে Google-এর নিজস্ব প্রাইভেসি পলিসি প্রযোজ্য হয়।\n\n'
+              'কোনো তথ্য তৃতীয় পক্ষের সাথে শেয়ার বা বিক্রি করা হয় না। কেবল আপনি নিজে Google Play Store-এ গিয়ে রেটিং দিতে চাইলে Google-এর নিজস্ব প্রাইভেসি পলিসি প্রযোজ্য হয়।\n\n'
               'পলিসিতে কোনো পরিবর্তন হলে এই পেজের তারিখ হালনাগাদ করা হবে।',
         ),
         const SizedBox(height: 12),
@@ -212,7 +212,7 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
           content:
               'Horof complies with COPPA, GDPR-K, and Google Play\'s Families Policy.\n\n'
               '• No login, chat, advertisements, or in-app purchases\n'
-              '• The external link to rate Horof on Google Play is strictly protected by a Parental Gate',
+              '• No external links other than the optional Google Play Store rating option',
         ),
         const SizedBox(height: 12),
         _buildSection(
@@ -220,7 +220,7 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
           iconColor: const Color(0xFF2ECC8B),
           title: '4. Third-Party Links & Policy Updates',
           content:
-              'We do not sell or share data with third parties. If an adult completes the Parental Gate to open Google Play Store, Google\'s Privacy Policy applies.\n\n'
+              'We do not sell or share data with third parties. Only if you choose to open Google Play Store to rate the app, Google\'s Privacy Policy applies.\n\n'
               'Any future updates to this policy will be reflected by the "Last Updated" date above.',
         ),
         const SizedBox(height: 12),

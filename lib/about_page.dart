@@ -177,7 +177,7 @@ class _AboutPageState extends State<AboutPage> {
               '📌 সঠিক আরবি উচ্চারণ: প্রতিটি হরফের জন্য আলাদা অডিও রেকর্ডিং রয়েছে যা শিশুদের সঠিক উচ্চারণ শিখতে সাহায্য করে।\n\n'
               '📌 আকর্ষণীয় ডিজাইন: রঙিন 3D কার্ড শিশুদের মনোযোগ ধরে রাখে এবং শেখাকে আনন্দময় করে তোলে।\n\n'
               '📌 অফলাইন ব্যবহার: একবার ডাউনলোড করলেই সবসময় ব্যবহার করা যাবে, ইন্টারনেটের প্রয়োজন নেই।\n\n'
-              '📌 নিরাপদ ও পরিষ্কার: কোনো বিজ্ঞাপন, ট্র্যাকিং বা পপ-আপ নেই। গুগল প্লে স্টোর রেটিং অংশটি অভিভাবক যাচাইকরণ (Parental Gate) দ্বারা সুরক্ষিত।',
+              '📌 নিরাপদ ও পরিষ্কার: কোনো বিজ্ঞাপন, ট্র্যাকিং বা পপ-আপ নেই — শুধুমাত্র চাইলে মেনু থেকে প্লে স্টোরে রেটিং দেওয়া যায়।',
         ),
         const SizedBox(height: 12),
         _buildInfoCard(
@@ -276,7 +276,7 @@ class _AboutPageState extends State<AboutPage> {
               '📌 Correct Arabic Pronunciation: Each letter has its own audio recording to help children learn accurate pronunciation.\n\n'
               '📌 Engaging Design: Colorful 3D cards keep children\'s attention and make learning enjoyable.\n\n'
               '📌 Offline Use: Once installed, it works anytime — no internet needed.\n\n'
-              '📌 Safe & Clean: No advertisements, tracking, or pop-ups. The Google Play rating link is protected behind a Parental Gate.',
+              '📌 Safe & Clean: No advertisements, tracking, or pop-ups — only an optional Google Play Store rating option in the menu.',
         ),
         const SizedBox(height: 12),
         _buildInfoCard(

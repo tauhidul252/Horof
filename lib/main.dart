@@ -7,7 +7,6 @@ import 'alphabet_data.dart';
 import 'app_language.dart';
 import 'app_theme.dart';
 import 'audio_service.dart';
-import 'parental_gate.dart';
 import 'privacy_policy_page.dart';
 
 void main() {
@@ -131,8 +130,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
 
   Future<void> _rateApp() async {
     final isBangla = appLanguageBangla.value;
-    final passedGate = await showParentalGate(context, isBangla: isBangla);
-    if (!passedGate || !mounted) return;
+    if (!mounted) return;
 
     await showDialog<void>(
       context: context,

@@ -9,7 +9,6 @@ import 'package:horof/alphabet_data.dart';
 import 'package:horof/app_language.dart';
 import 'package:horof/audio_service.dart';
 import 'package:horof/main.dart';
-import 'package:horof/parental_gate.dart';
 import 'package:horof/privacy_policy_page.dart';
 
 class FakeHorofAudioPlayer implements HorofAudioPlayer {
@@ -191,60 +190,7 @@ void main() {
     await audio.dispose();
   });
 
-  testWidgets('Parental Gate blocks wrong answers and permits valid math solve',
-      (WidgetTester tester) async {
-    bool? gateResult;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () async {
-              gateResult = await showParentalGate(
-                context,
-                isBangla: false,
-                challengeOverride: const ParentalChallenge(
-                  left: 6,
-                  right: 7,
-                  addend: 5,
-                ),
-              );
-            },
-            child: const Text('Launch Gate'),
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('Launch Gate'));
-    await tester.pumpAndSettle();
-    expect(find.text('(6 × 7) + 5 = ?'), findsOneWidget);
-
-    await tester.enterText(
-      find.byKey(const ValueKey('parental_gate_input')),
-      '10',
-    );
-    await tester.tap(find.byKey(const ValueKey('parental_gate_submit')));
-    await tester.pumpAndSettle();
-    expect(find.text('Incorrect answer. Please try again.'), findsOneWidget);
-    expect(gateResult, isNull);
-
-    final promptText = tester
-        .widget<Text>(find.byKey(const ValueKey('parental_gate_prompt')))
-        .data!;
-    final match = RegExp(r'\((\d+) × (\d+)\) \+ (\d+)').firstMatch(promptText)!;
-    final answer = (int.parse(match.group(1)!) * int.parse(match.group(2)!)) +
-        int.parse(match.group(3)!);
-
-    await tester.enterText(
-      find.byKey(const ValueKey('parental_gate_input')),
-      answer.toString(),
-    );
-    await tester.tap(find.byKey(const ValueKey('parental_gate_submit')));
-    await tester.pumpAndSettle();
-    expect(gateResult, isTrue);
-  });
-
-  testWidgets('Rate App requires passing Parental Gate before Play Store action',
+  testWidgets('Rate App opens Play Store dialog directly without math gate',
       (WidgetTester tester) async {
     final audio = FakeHorofAudioPlayer();
     var storeOpened = false;
@@ -262,23 +208,6 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('menu_button')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('drawer_rate_app')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const ValueKey('parental_gate_prompt')), findsOneWidget);
-    expect(find.byKey(const ValueKey('rate_open_store_button')), findsNothing);
-
-    final promptText = tester
-        .widget<Text>(find.byKey(const ValueKey('parental_gate_prompt')))
-        .data!;
-    final match = RegExp(r'\((\d+) × (\d+)\) \+ (\d+)').firstMatch(promptText)!;
-    final answer = (int.parse(match.group(1)!) * int.parse(match.group(2)!)) +
-        int.parse(match.group(3)!);
-
-    await tester.enterText(
-      find.byKey(const ValueKey('parental_gate_input')),
-      answer.toString(),
-    );
-    await tester.tap(find.byKey(const ValueKey('parental_gate_submit')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('rate_open_store_button')), findsOneWidget);
