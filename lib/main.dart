@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:in_app_review/in_app_review.dart';
@@ -8,9 +9,13 @@ import 'app_language.dart';
 import 'app_theme.dart';
 import 'audio_service.dart';
 import 'privacy_policy_page.dart';
+import 'widgets/alphabet_card.dart';
+import 'widgets/quiz_mode_view.dart';
+import 'widgets/spotlight_stage.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await loadDefaultAppLanguage();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(HorofTheme.systemUiStyle);
   runApp(const MyApp());
@@ -19,11 +24,13 @@ void main() {
 class MyApp extends StatelessWidget {
   final HorofAudioPlayer? audioPlayer;
   final Future<void> Function()? onOpenStoreListing;
+  final Random? quizRandom;
 
   const MyApp({
     super.key,
     this.audioPlayer,
     this.onOpenStoreListing,
+    this.quizRandom,
   });
 
   @override
@@ -42,25 +49,22 @@ class MyApp extends StatelessWidget {
       home: HorofHomePage(
         audioPlayer: audioPlayer,
         onOpenStoreListing: onOpenStoreListing,
+        quizRandom: quizRandom,
       ),
     );
   }
 }
 
-class CardColorSet {
-  final Color base;
-  final Color shadow;
-  const CardColorSet(this.base, this.shadow);
-}
-
 class HorofHomePage extends StatefulWidget {
   final HorofAudioPlayer? audioPlayer;
   final Future<void> Function()? onOpenStoreListing;
+  final Random? quizRandom;
 
   const HorofHomePage({
     super.key,
     this.audioPlayer,
     this.onOpenStoreListing,
+    this.quizRandom,
   });
 
   @override
@@ -68,22 +72,14 @@ class HorofHomePage extends StatefulWidget {
 }
 
 class _HorofHomePageState extends State<HorofHomePage> {
-  static const List<CardColorSet> _cardColors = [
-    CardColorSet(Color(0xFFF25F75), Color(0xFFC2324B)),
-    CardColorSet(Color(0xFF33A1E0), Color(0xFF0F6CA8)),
-    CardColorSet(Color(0xFFFFC145), Color(0xFFD68000)),
-    CardColorSet(Color(0xFF26C2B0), Color(0xFF0D8277)),
-    CardColorSet(Color(0xFF2ECC8B), Color(0xFF0E8A58)),
-    CardColorSet(Color(0xFFFF9233), Color(0xFFCC5A00)),
-    CardColorSet(Color(0xFF5C7AEA), Color(0xFF334DB5)),
-    CardColorSet(Color(0xFFE8609B), Color(0xFFB32E68)),
-  ];
-
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late final HorofAudioPlayer _audioPlayer;
   late final bool _ownsAudioPlayer;
   StreamSubscription<void>? _audioCompleteSub;
   int? _playingIndex;
+  int? _selectedIndex;
+  final Set<int> _exploredIndices = {};
+  bool _isQuizMode = false;
   bool _precachedLogo = false;
 
   @override
@@ -114,6 +110,36 @@ class _HorofHomePageState extends State<HorofHomePage> {
       unawaited(_audioPlayer.dispose());
     }
     super.dispose();
+  }
+
+  void _selectAndPlay(int index) {
+    if (index < 0 || index >= arabicAlphabetList.length) return;
+    setState(() {
+      _selectedIndex = index;
+      _exploredIndices.add(index);
+    });
+    unawaited(_playLetter(index, arabicAlphabetList[index]));
+  }
+
+  void _stepLetter(int delta) {
+    final total = arabicAlphabetList.length;
+    final current = _selectedIndex ?? 0;
+    final nextIndex = (current + delta + total) % total;
+    _selectAndPlay(nextIndex);
+  }
+
+  Future<void> _playSingleLetter(ArabicLetter letter) async {
+    final index = arabicAlphabetList.indexOf(letter);
+    await _playLetter(index >= 0 ? index : -1, letter);
+  }
+
+  void _switchMode(bool quizMode) {
+    if (_isQuizMode == quizMode) return;
+    setState(() {
+      _isQuizMode = quizMode;
+      _playingIndex = null;
+    });
+    unawaited(_audioPlayer.stop());
   }
 
   Future<void> _playLetter(int index, ArabicLetter letter) async {
@@ -259,71 +285,135 @@ class _HorofHomePageState extends State<HorofHomePage> {
               decoration: const BoxDecoration(
                 gradient: HorofTheme.scaffoldGradient,
               ),
-              child: SafeArea(
-                bottom: false,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    if (constraints.maxWidth <= 0 || constraints.maxHeight <= 0) {
-                      return const SizedBox.shrink();
-                    }
+              child: Stack(
+                children: [
+                  const Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(painter: _SkyBackdropPainter()),
+                    ),
+                  ),
+                  SafeArea(
+                    bottom: false,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        if (constraints.maxWidth <= 0 ||
+                            constraints.maxHeight <= 0) {
+                          return const SizedBox.shrink();
+                        }
 
-                    return Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 960),
-                        child: Directionality(
-                          textDirection: TextDirection.rtl,
-                          child: CustomScrollView(
-                            physics: const BouncingScrollPhysics(),
-                            slivers: [
-                              SliverToBoxAdapter(
-                                child: Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child: _buildHeader(isBangla),
-                                ),
-                              ),
-                              SliverPadding(
-                                padding: const EdgeInsets.only(
-                                  left: 16.0,
-                                  right: 16.0,
-                                  bottom: 32.0,
-                                ),
-                                sliver: SliverGrid(
-                                  gridDelegate:
-                                      const SliverGridDelegateWithMaxCrossAxisExtent(
-                                    maxCrossAxisExtent: 130,
-                                    crossAxisSpacing: 16,
-                                    mainAxisSpacing: 20,
-                                    childAspectRatio: 0.85,
+                        return Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 960),
+                            child: Directionality(
+                              textDirection: TextDirection.rtl,
+                              child: CustomScrollView(
+                                physics: const BouncingScrollPhysics(),
+                                slivers: [
+                                  SliverToBoxAdapter(
+                                    child: Directionality(
+                                      textDirection: TextDirection.ltr,
+                                      child: _buildHeader(isBangla),
+                                    ),
                                   ),
-                                  delegate: SliverChildBuilderDelegate(
-                                    (context, index) {
-                                      final letter = arabicAlphabetList[index];
-                                      final colorSet =
-                                          _cardColors[index % _cardColors.length];
-                                      return AlphabetCard(
-                                        key: ValueKey('alphabet_card_$index'),
-                                        index: index,
-                                        alphabet: letter.arabic,
-                                        pronunciation: letter.pronunciation(
+                                  SliverToBoxAdapter(
+                                    child: Directionality(
+                                      textDirection: TextDirection.ltr,
+                                      child: _buildModeSwitcher(isBangla),
+                                    ),
+                                  ),
+                                  if (!_isQuizMode) ...[
+                                    SliverToBoxAdapter(
+                                      child: Directionality(
+                                        textDirection: TextDirection.ltr,
+                                        child: SpotlightStage(
+                                          selectedIndex: _selectedIndex,
+                                          isPlaying: _selectedIndex != null &&
+                                              _playingIndex == _selectedIndex,
                                           isBangla: isBangla,
+                                          exploredCount:
+                                              _exploredIndices.length,
+                                          totalCount: arabicAlphabetList.length,
+                                          onStartOrReplay: () =>
+                                              _selectAndPlay(
+                                                _selectedIndex ?? 0,
+                                              ),
+                                          onPrevious: () => _stepLetter(-1),
+                                          onNext: () => _stepLetter(1),
                                         ),
-                                        isPlaying: _playingIndex == index,
-                                        color: colorSet.base,
-                                        shadowColor: colorSet.shadow,
-                                        onTap: () => _playLetter(index, letter),
-                                      );
-                                    },
-                                    childCount: arabicAlphabetList.length,
-                                  ),
-                                ),
+                                      ),
+                                    ),
+                                    SliverPadding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        16.0,
+                                        4.0,
+                                        16.0,
+                                        32.0,
+                                      ),
+                                      sliver: SliverGrid(
+                                        gridDelegate:
+                                            const SliverGridDelegateWithMaxCrossAxisExtent(
+                                          maxCrossAxisExtent: 126,
+                                          crossAxisSpacing: 14,
+                                          mainAxisSpacing: 16,
+                                          childAspectRatio: 0.86,
+                                        ),
+                                        delegate: SliverChildBuilderDelegate(
+                                          (context, index) {
+                                            final letter =
+                                                arabicAlphabetList[index];
+                                            final colorSet = horofCardColors[
+                                                index % horofCardColors.length];
+                                            return AlphabetCard(
+                                              key: ValueKey(
+                                                'alphabet_card_$index',
+                                              ),
+                                              index: index,
+                                              alphabet: letter.arabic,
+                                              pronunciation:
+                                                  letter.pronunciation(
+                                                isBangla: isBangla,
+                                              ),
+                                              isPlaying: _playingIndex == index,
+                                              isSelected:
+                                                  _selectedIndex == index,
+                                              isExplored: _exploredIndices
+                                                  .contains(index),
+                                              colorSet: colorSet,
+                                              onTap: () =>
+                                                  _selectAndPlay(index),
+                                            );
+                                          },
+                                          childCount: arabicAlphabetList.length,
+                                        ),
+                                      ),
+                                    ),
+                                  ] else
+                                    SliverPadding(
+                                      padding: const EdgeInsets.only(bottom: 32),
+                                      sliver: SliverToBoxAdapter(
+                                        child: Directionality(
+                                          textDirection: TextDirection.ltr,
+                                          child: QuizModeView(
+                                            isBangla: isBangla,
+                                            isPlayingAudio:
+                                                _playingIndex != null,
+                                            onPlayLetter: _playSingleLetter,
+                                            availableHeight:
+                                                constraints.maxHeight,
+                                            random: widget.quizRandom,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
           );
@@ -332,136 +422,303 @@ class _HorofHomePageState extends State<HorofHomePage> {
     );
   }
 
-  Widget _buildHeader(bool isBangla) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
-      child: Row(
-        children: [
-          Semantics(
-            button: true,
-            label: isBangla ? 'মেনু খুলুন' : 'Open menu',
-            child: Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              elevation: 3,
-              shadowColor: HorofTheme.primaryBlue.withValues(alpha: 0.2),
-              child: InkWell(
-                key: const ValueKey('menu_button'),
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => _scaffoldKey.currentState?.openDrawer(),
-                child: const SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Icon(
-                    Icons.menu_rounded,
-                    color: HorofTheme.primaryBlue,
-                    size: 26,
-                  ),
-                ),
-              ),
+  Widget _buildHeaderActionTile({
+    required Key buttonKey,
+    required String semanticLabel,
+    required VoidCallback onTap,
+    required Widget child,
+    double? width,
+    EdgeInsetsGeometry? padding,
+  }) {
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: HorofTheme.mintTeal.withValues(alpha: 0.26),
+            width: 1.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: HorofTheme.primaryBlue.withValues(alpha: 0.13),
+              offset: const Offset(0, 4),
+              blurRadius: 10,
+            ),
+          ],
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: buttonKey,
+            borderRadius: BorderRadius.circular(16),
+            onTap: onTap,
+            child: Container(
+              width: width,
+              height: 48,
+              padding: padding,
+              alignment: Alignment.center,
+              child: child,
             ),
           ),
-          const SizedBox(width: 12),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(bool isBangla) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 10.0),
+      child: Row(
+        children: [
+          _buildHeaderActionTile(
+            buttonKey: const ValueKey('menu_button'),
+            semanticLabel: isBangla ? 'মেনু খুলুন' : 'Open menu',
+            width: 48,
+            onTap: () => _scaffoldKey.currentState?.openDrawer(),
+            child: const Icon(
+              Icons.menu_rounded,
+              color: HorofTheme.primaryBlue,
+              size: 25,
+            ),
+          ),
+          const SizedBox(width: 10),
           Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(
-                  color: HorofTheme.mintTeal.withValues(alpha: 0.25),
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: HorofTheme.primaryBlue.withValues(alpha: 0.1),
-                    offset: const Offset(0, 4),
-                    blurRadius: 10,
-                  ),
-                ],
-              ),
+            child: Center(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  key: const ValueKey('header_brand_title'),
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.star_rounded,
-                      color: HorofTheme.sunnyGold,
-                      size: 24,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      isBangla ? 'Horof - আরবি হরফ' : 'Horof - Arabic',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: HorofTheme.primaryBlue,
-                        letterSpacing: 0.5,
+                    Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(13),
+                        boxShadow: [
+                          BoxShadow(
+                            color: HorofTheme.primaryBlue.withValues(alpha: 0.16),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(11),
+                        child: Image.asset(
+                          'assets/horof_logo.png',
+                          width: 36,
+                          height: 36,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    const Icon(
-                      Icons.star_rounded,
-                      color: HorofTheme.sunnyGold,
-                      size: 24,
+                    const SizedBox(width: 10),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: const [
+                            Text(
+                              'Horof',
+                              style: TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w900,
+                                color: HorofTheme.primaryBlue,
+                                height: 1.0,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                            SizedBox(width: 4),
+                            Icon(
+                              Icons.auto_awesome_rounded,
+                              color: HorofTheme.sunnyGold,
+                              size: 16,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          isBangla ? 'আরবি হরফ' : 'Arabic Alphabet',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF0E7C8D),
+                            height: 1.1,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 12),
-          Semantics(
-            button: true,
-            label: isBangla ? 'Switch to English' : 'বাংলায় পরিবর্তন করুন',
-            child: Material(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                key: const ValueKey('language_toggle_button'),
-                borderRadius: BorderRadius.circular(16),
-                onTap: () {
-                  appLanguageBangla.value = !appLanguageBangla.value;
-                },
-                child: Ink(
-                  height: 48,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+          const SizedBox(width: 10),
+          _buildHeaderActionTile(
+            buttonKey: const ValueKey('language_toggle_button'),
+            semanticLabel:
+                isBangla ? 'Switch to English' : 'বাংলায় পরিবর্তন করুন',
+            padding: const EdgeInsets.only(left: 8, right: 12),
+            onTap: () {
+              appLanguageBangla.value = !appLanguageBangla.value;
+            },
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
                   decoration: BoxDecoration(
                     gradient: HorofTheme.heroGradient,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.translate_rounded,
+                    color: Colors.white,
+                    size: 16,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  isBangla ? 'EN' : 'বাং',
+                  style: const TextStyle(
+                    color: HorofTheme.primaryBlue,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModeSwitcher(bool isBangla) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16.0, 2.0, 16.0, 10.0),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(
+            color: HorofTheme.mintTeal.withValues(alpha: 0.24),
+            width: 1.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: HorofTheme.primaryBlue.withValues(alpha: 0.08),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: _buildModeTab(
+                tabKey: const ValueKey('mode_learn_button'),
+                icon: Icons.menu_book_rounded,
+                label: isBangla ? 'হরফ শিখো' : 'Learn',
+                isActive: !_isQuizMode,
+                activeGradient: HorofTheme.heroGradient,
+                activeForeground: Colors.white,
+                onTap: () => _switchMode(false),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: _buildModeTab(
+                tabKey: const ValueKey('mode_quiz_button'),
+                icon: Icons.extension_rounded,
+                label: isBangla ? 'খেলো ও খুঁজো' : 'Play',
+                isActive: _isQuizMode,
+                activeGradient: HorofTheme.goldGradient,
+                activeForeground: const Color(0xFF422200),
+                onTap: () => _switchMode(true),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildModeTab({
+    required Key tabKey,
+    required IconData icon,
+    required String label,
+    required bool isActive,
+    required LinearGradient activeGradient,
+    required Color activeForeground,
+    required VoidCallback onTap,
+  }) {
+    final foreground = isActive ? activeForeground : HorofTheme.primaryBlue;
+    return Semantics(
+      button: true,
+      selected: isActive,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(22),
+        child: InkWell(
+          key: tabKey,
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              gradient: isActive ? activeGradient : null,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: isActive
+                  ? [
                       BoxShadow(
-                        color: HorofTheme.primaryBlue.withValues(alpha: 0.28),
-                        blurRadius: 6,
+                        color: activeGradient.colors.last.withValues(
+                          alpha: 0.28,
+                        ),
+                        blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.translate_rounded,
-                        color: Colors.white,
-                        size: 16,
+                    ]
+                  : null,
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, color: foreground, size: 19),
+                    const SizedBox(width: 6),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: foreground,
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        isBangla ? 'EN' : 'BN',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -551,6 +808,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    _buildDefaultLanguageCard(isBangla),
                     _buildDrawerItem(
                       itemKey: const ValueKey('drawer_rate_app'),
                       icon: Icons.star_rounded,
@@ -590,15 +848,9 @@ class _HorofHomePageState extends State<HorofHomePage> {
                       },
                     ),
                     const Spacer(),
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        isBangla
-                            ? '© ${DateTime.now().year} Horof. সর্বস্বত্ব সংরক্ষিত।'
-                            : '© ${DateTime.now().year} Horof. All Rights Reserved.',
-                        style: TextStyle(color: Colors.grey[700], fontSize: 12),
-                        textAlign: TextAlign.center,
-                      ),
+                    HorofCopyrightFooter(
+                      key: const ValueKey('drawer_copyright_text'),
+                      isBangla: isBangla,
                     ),
                   ],
                 ),
@@ -667,167 +919,246 @@ class _HorofHomePageState extends State<HorofHomePage> {
       ),
     );
   }
-}
 
-class AlphabetCard extends StatefulWidget {
-  final int index;
-  final String alphabet;
-  final String pronunciation;
-  final bool isPlaying;
-  final Color color;
-  final Color shadowColor;
-  final VoidCallback onTap;
-
-  const AlphabetCard({
-    super.key,
-    required this.index,
-    required this.alphabet,
-    required this.pronunciation,
-    required this.isPlaying,
-    required this.color,
-    required this.shadowColor,
-    required this.onTap,
-  });
-
-  @override
-  State<AlphabetCard> createState() => _AlphabetCardState();
-}
-
-class _AlphabetCardState extends State<AlphabetCard> {
-  bool _isPressed = false;
-
-  void _handleTapDown(TapDownDetails details) {
-    setState(() => _isPressed = true);
-  }
-
-  void _handleTapUp(TapUpDetails details) {
-    setState(() => _isPressed = false);
-    widget.onTap();
-  }
-
-  void _handleTapCancel() {
-    setState(() => _isPressed = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isActive = _isPressed || widget.isPlaying;
-    return Semantics(
-      button: true,
-      label: '${widget.alphabet}, ${widget.pronunciation}',
-      child: GestureDetector(
-        onTapDown: _handleTapDown,
-        onTapUp: _handleTapUp,
-        onTapCancel: _handleTapCancel,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 110),
-          curve: Curves.easeOut,
-          margin: EdgeInsets.only(top: _isPressed ? 8.0 : 0.0),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-          decoration: BoxDecoration(
-            color: widget.color,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(
-              color: widget.isPlaying
-                  ? Colors.white
-                  : Colors.white.withValues(alpha: 0.45),
-              width: widget.isPlaying ? 4 : 3,
+  Widget _buildDefaultLanguageCard(bool isBangla) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: defaultLanguageBangla,
+      builder: (context, defaultIsBangla, _) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Container(
+            key: const ValueKey('drawer_default_language'),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [
+                BoxShadow(
+                  color: HorofTheme.primaryBlue.withValues(alpha: 0.12),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            boxShadow: isActive
-                ? [
-                    BoxShadow(
-                      color: widget.shadowColor,
-                      offset: const Offset(0, 3),
-                      blurRadius: 0,
-                    ),
-                  ]
-                : [
-                    BoxShadow(
-                      color: widget.shadowColor,
-                      offset: const Offset(0, 8),
-                      blurRadius: 0,
-                    ),
-                  ],
-          ),
-          child: Stack(
-            children: [
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        widget.alphabet,
-                        style: const TextStyle(
-                          fontSize: 48,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          height: 1.1,
-                          shadows: [
-                            Shadow(
-                              color: Colors.black26,
-                              offset: Offset(0, 3),
-                              blurRadius: 4,
-                            ),
-                          ],
-                        ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: HorofTheme.primaryBlue.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.translate_rounded,
+                        color: HorofTheme.primaryBlue,
+                        size: 22,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Flexible(
-                    flex: 2,
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Colors.black12,
-                              offset: Offset(0, 2),
-                              blurRadius: 2,
-                            ),
-                          ],
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            widget.pronunciation,
-                            maxLines: 1,
-                            style: TextStyle(
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isBangla ? 'ডিফল্ট ভাষা' : 'Default Language',
+                            style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: widget.shadowColor,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF1F2D3D),
                             ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            isBangla
+                                ? 'অ্যাপ খুললেই এই ভাষা চালু হবে'
+                                : 'Used when the app opens',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: HorofTheme.softSurfaceTint,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _buildDefaultLanguageOption(
+                          optionKey: const ValueKey('default_lang_bangla_button'),
+                          label: 'বাংলা',
+                          selected: defaultIsBangla,
+                          onTap: () => unawaited(
+                            setDefaultAppLanguage(isBangla: true),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-              if (widget.isPlaying)
-                const Positioned(
-                  top: 2,
-                  right: 2,
-                  child: Icon(
-                    Icons.volume_up_rounded,
-                    color: Colors.white,
-                    size: 16,
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: _buildDefaultLanguageOption(
+                          optionKey:
+                              const ValueKey('default_lang_english_button'),
+                          label: 'English',
+                          selected: !defaultIsBangla,
+                          onTap: () => unawaited(
+                            setDefaultAppLanguage(isBangla: false),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-            ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildDefaultLanguageOption({
+    required Key optionKey,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final foreground = selected ? Colors.white : HorofTheme.primaryBlue;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(11),
+        child: InkWell(
+          key: optionKey,
+          borderRadius: BorderRadius.circular(11),
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              gradient: selected ? HorofTheme.heroGradient : null,
+              borderRadius: BorderRadius.circular(11),
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                        color: HorofTheme.primaryBlue.withValues(alpha: 0.22),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (selected) ...[
+                      Icon(Icons.check_rounded, color: foreground, size: 16),
+                      const SizedBox(width: 4),
+                    ],
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        color: foreground,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class _SkyBackdropPainter extends CustomPainter {
+  const _SkyBackdropPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final archPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.42)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+
+    final archCenterX = size.width * 0.5;
+    final archTop = size.height * 0.06;
+    final archWidth = (size.width * 0.72).clamp(180.0, 520.0);
+    final archPath = Path()
+      ..moveTo(archCenterX - archWidth / 2, size.height * 0.44)
+      ..lineTo(archCenterX - archWidth / 2, archTop + archWidth * 0.36)
+      ..quadraticBezierTo(
+        archCenterX - archWidth / 2,
+        archTop + 26,
+        archCenterX,
+        archTop,
+      )
+      ..quadraticBezierTo(
+        archCenterX + archWidth / 2,
+        archTop + 26,
+        archCenterX + archWidth / 2,
+        archTop + archWidth * 0.36,
+      )
+      ..lineTo(archCenterX + archWidth / 2, size.height * 0.44);
+    canvas.drawPath(archPath, archPaint);
+
+    final cloudPaint = Paint()..color = Colors.white.withValues(alpha: 0.48);
+    _drawCloud(canvas, Offset(size.width * 0.14, size.height * 0.18), 38, cloudPaint);
+    _drawCloud(canvas, Offset(size.width * 0.86, size.height * 0.76), 44, cloudPaint);
+
+    final starPaint = Paint()
+      ..color = HorofTheme.sunnyGold.withValues(alpha: 0.24);
+    _drawSparkle(canvas, Offset(size.width * 0.86, size.height * 0.14), 11, starPaint);
+    _drawSparkle(canvas, Offset(size.width * 0.12, size.height * 0.62), 9, starPaint);
+    _drawSparkle(canvas, Offset(size.width * 0.90, size.height * 0.46), 7, starPaint);
+  }
+
+  void _drawCloud(Canvas canvas, Offset center, double radius, Paint paint) {
+    canvas.drawCircle(center, radius * 0.56, paint);
+    canvas.drawCircle(
+      center.translate(-radius * 0.46, radius * 0.12),
+      radius * 0.40,
+      paint,
+    );
+    canvas.drawCircle(
+      center.translate(radius * 0.46, radius * 0.14),
+      radius * 0.36,
+      paint,
+    );
+  }
+
+  void _drawSparkle(Canvas canvas, Offset center, double radius, Paint paint) {
+    final path = Path()
+      ..moveTo(center.dx, center.dy - radius)
+      ..quadraticBezierTo(center.dx, center.dy, center.dx + radius, center.dy)
+      ..quadraticBezierTo(center.dx, center.dy, center.dx, center.dy + radius)
+      ..quadraticBezierTo(center.dx, center.dy, center.dx - radius, center.dy)
+      ..quadraticBezierTo(center.dx, center.dy, center.dx, center.dy - radius)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

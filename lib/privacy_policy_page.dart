@@ -96,9 +96,21 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
                         child: Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 720),
-                            child: isBangla
-                                ? _buildBanglaContent()
-                                : _buildEnglishContent(),
+                            child: Column(
+                              children: [
+                                if (isBangla)
+                                  _buildBanglaContent()
+                                else
+                                  _buildEnglishContent(),
+                                HorofCopyrightFooter(
+                                  key: const ValueKey(
+                                    'privacy_copyright_text',
+                                  ),
+                                  isBangla: isBangla,
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -138,7 +150,7 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
               '• কোনো নাম, ইমেইল, লোকেশন, ফাইল বা ডিভাইস আইডি সংগ্রহ করা হয় না\n'
               '• কোনো অ্যানালিটিক্স, কুকিজ, ট্র্যাকিং SDK বা Advertising ID (AD_ID) নেই\n'
               '• রিলিজ অ্যাপে ইন্টারনেট পারমিশন (INTERNET) ও ক্লাউড ব্যাকআপ (allowBackup=false) নেই\n'
-              '• ভাষা নির্বাচন শুধু সেশন চলাকালে ডিভাইস মেমোরিতে থাকে এবং অডিও অফলাইনেই চলে',
+              '• ডিফল্ট ভাষা পছন্দ শুধুমাত্র এই ডিভাইসে স্থানীয়ভাবে সংরক্ষিত থাকে এবং অডিও অফলাইনেই চলে',
         ),
         const SizedBox(height: 12),
         _buildSection(
@@ -202,7 +214,7 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
               '• No names, emails, location, files, or device identifiers are collected\n'
               '• No analytics, cookies, tracking SDKs, or Advertising ID (AD_ID)\n'
               '• Release builds have no INTERNET permission and no cloud backup (allowBackup=false)\n'
-              '• Language selection stays in session memory only, and all audio plays locally',
+              '• Default language preference is stored locally on this device only, and all audio plays locally',
         ),
         const SizedBox(height: 12),
         _buildSection(

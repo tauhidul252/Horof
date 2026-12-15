@@ -123,9 +123,19 @@ class _AboutPageState extends State<AboutPage> {
                         child: Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 720),
-                            child: isBangla
-                                ? _buildBanglaContent()
-                                : _buildEnglishContent(),
+                            child: Column(
+                              children: [
+                                if (isBangla)
+                                  _buildBanglaContent()
+                                else
+                                  _buildEnglishContent(),
+                                HorofCopyrightFooter(
+                                  key: const ValueKey('about_copyright_text'),
+                                  isBangla: isBangla,
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
