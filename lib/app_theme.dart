@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+// ---------------------------------------------------------------------------
+// Brand Palette, Gradients & Dynamic Copyright Helpers
+// ---------------------------------------------------------------------------
+
+/// Centralized visual tokens aligned with the Horof mint-to-sky brand logo.
 class HorofTheme {
   static const Color primaryBlue = Color(0xFF0E6BA8);
   static const Color skyBlue = Color(0xFF1D8FE1);
@@ -36,6 +41,7 @@ class HorofTheme {
     systemNavigationBarIconBrightness: Brightness.dark,
   );
 
+  /// Formats the localized copyright line using the active device year by default.
   static String copyrightNotice({required bool isBangla, int? year}) {
     final activeYear = year ?? DateTime.now().year;
     return isBangla
@@ -44,6 +50,7 @@ class HorofTheme {
   }
 }
 
+/// Shared bottom copyright footer reused by the drawer, about, and policy views.
 class HorofCopyrightFooter extends StatelessWidget {
   final bool isBangla;
   final int? year;
@@ -69,6 +76,11 @@ class HorofCopyrightFooter extends StatelessWidget {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 3D Glossy Alphabet Card Palette
+// ---------------------------------------------------------------------------
+
+/// Color trio (highlight, body, 3D shadow lip) for letter tiles.
 class CardColorSet {
   final Color base;
   final Color highlight;
@@ -76,6 +88,7 @@ class CardColorSet {
   const CardColorSet(this.base, this.highlight, this.shadow);
 }
 
+/// Repeating playful palette applied across the 30 Arabic letter tiles.
 const List<CardColorSet> horofCardColors = [
   CardColorSet(Color(0xFFF25F75), Color(0xFFFF8698), Color(0xFFC2324B)),
   CardColorSet(Color(0xFF2C9EE2), Color(0xFF5EC0FA), Color(0xFF0E6AA6)),

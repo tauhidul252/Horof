@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'app_language.dart';
 import 'app_theme.dart';
 
+/// Displays Horof's offline-only and Families Policy compliant Privacy Policy.
 class PrivacyPolicyPage extends StatefulWidget {
   const PrivacyPolicyPage({super.key});
 
@@ -12,6 +13,10 @@ class PrivacyPolicyPage extends StatefulWidget {
 
 class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
   static const String _contactEmail = 'tauhidulislam252@gmail.com';
+
+  // -------------------------------------------------------------------------
+  // Clipboard Helper & Scaffold Layout
+  // -------------------------------------------------------------------------
 
   Future<void> _copyEmail(bool isBangla) async {
     await Clipboard.setData(const ClipboardData(text: _contactEmail));
@@ -124,6 +129,10 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
       ),
     );
   }
+
+  // -------------------------------------------------------------------------
+  // Localized Policy Sections (Bangla & English)
+  // -------------------------------------------------------------------------
 
   Widget _buildBanglaContent() {
     return Column(
@@ -252,6 +261,10 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
       ],
     );
   }
+
+  // -------------------------------------------------------------------------
+  // Reusable Policy Cards & Safety Badge
+  // -------------------------------------------------------------------------
 
   Widget _buildCopyEmailButton({required bool isBangla}) {
     return Padding(

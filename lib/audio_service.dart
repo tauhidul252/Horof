@@ -33,6 +33,7 @@ class SharedHorofAudioPlayer implements HorofAudioPlayer {
     return player;
   }
 
+  // Configure transient speech focus once so background audio ducks cleanly.
   Future<void> _configurePlayer(AudioPlayer player) async {
     if (_configured) return;
     _configured = true;
@@ -55,6 +56,7 @@ class SharedHorofAudioPlayer implements HorofAudioPlayer {
   @override
   Stream<void> get onComplete => _completeController.stream;
 
+  /// Stops any active playback and starts the given bundled MP3 asset.
   @override
   Future<void> playAsset(String assetPath) async {
     final player = _ensurePlayer();
@@ -63,11 +65,13 @@ class SharedHorofAudioPlayer implements HorofAudioPlayer {
     await player.play(AssetSource(assetPath));
   }
 
+  /// Halts currently playing audio immediately.
   @override
   Future<void> stop() async {
     await _player?.stop();
   }
 
+  /// Releases native audio resources when the owning page is disposed.
   @override
   Future<void> dispose() async {
     await _completeSub?.cancel();

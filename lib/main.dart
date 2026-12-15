@@ -13,14 +13,20 @@ import 'widgets/alphabet_card.dart';
 import 'widgets/quiz_mode_view.dart';
 import 'widgets/spotlight_stage.dart';
 
+// ---------------------------------------------------------------------------
+// Application Entry Point
+// ---------------------------------------------------------------------------
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Load saved default language before mounting so the initial frame matches it.
   await loadDefaultAppLanguage();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(HorofTheme.systemUiStyle);
   runApp(const MyApp());
 }
 
+/// Root Material application configuring theme and optional test dependencies.
 class MyApp extends StatelessWidget {
   final HorofAudioPlayer? audioPlayer;
   final Future<void> Function()? onOpenStoreListing;
@@ -55,6 +61,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
+/// Primary Horof home screen combining Learn (spotlight + RTL grid) and Play (quiz) modes.
 class HorofHomePage extends StatefulWidget {
   final HorofAudioPlayer? audioPlayer;
   final Future<void> Function()? onOpenStoreListing;
@@ -81,6 +88,10 @@ class _HorofHomePageState extends State<HorofHomePage> {
   final Set<int> _exploredIndices = {};
   bool _isQuizMode = false;
   bool _precachedLogo = false;
+
+  // -------------------------------------------------------------------------
+  // Lifecycle & Audio Initialization
+  // -------------------------------------------------------------------------
 
   @override
   void initState() {
@@ -111,6 +122,10 @@ class _HorofHomePageState extends State<HorofHomePage> {
     }
     super.dispose();
   }
+
+  // -------------------------------------------------------------------------
+  // Letter Selection, Mode Switching & Audio Playback
+  // -------------------------------------------------------------------------
 
   void _selectAndPlay(int index) {
     if (index < 0 || index >= arabicAlphabetList.length) return;
@@ -153,6 +168,10 @@ class _HorofHomePageState extends State<HorofHomePage> {
       }
     }
   }
+
+  // -------------------------------------------------------------------------
+  // Google Play Store Rating Prompt
+  // -------------------------------------------------------------------------
 
   Future<void> _rateApp() async {
     final isBangla = appLanguageBangla.value;
@@ -240,6 +259,10 @@ class _HorofHomePageState extends State<HorofHomePage> {
     );
   }
 
+  // -------------------------------------------------------------------------
+  // Root Scaffold, Footer & Responsive Scroll Viewport
+  // -------------------------------------------------------------------------
+
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -296,6 +319,7 @@ class _HorofHomePageState extends State<HorofHomePage> {
                     bottom: false,
                     child: LayoutBuilder(
                       builder: (context, constraints) {
+                        // Guard against transient 0x0 initial layout frames on some devices.
                         if (constraints.maxWidth <= 0 ||
                             constraints.maxHeight <= 0) {
                           return const SizedBox.shrink();
@@ -304,6 +328,8 @@ class _HorofHomePageState extends State<HorofHomePage> {
                         return Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 960),
+                            // Wrap CustomScrollView in RTL so RenderViewport orders Arabic cards
+                            // right-to-left while keeping header, spotlight, and quiz LTR.
                             child: Directionality(
                               textDirection: TextDirection.rtl,
                               child: CustomScrollView(
@@ -421,6 +447,10 @@ class _HorofHomePageState extends State<HorofHomePage> {
       ),
     );
   }
+
+  // -------------------------------------------------------------------------
+  // Top Header Bar & Action Buttons
+  // -------------------------------------------------------------------------
 
   Widget _buildHeaderActionTile({
     required Key buttonKey,
@@ -604,6 +634,10 @@ class _HorofHomePageState extends State<HorofHomePage> {
     );
   }
 
+  // -------------------------------------------------------------------------
+  // Learn / Play Mode Switcher
+  // -------------------------------------------------------------------------
+
   Widget _buildModeSwitcher(bool isBangla) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16.0, 2.0, 16.0, 10.0),
@@ -722,6 +756,10 @@ class _HorofHomePageState extends State<HorofHomePage> {
       ),
     );
   }
+
+  // -------------------------------------------------------------------------
+  // Navigation Drawer & Default Language Settings
+  // -------------------------------------------------------------------------
 
   Widget _buildDrawer(BuildContext context, bool isBangla) {
     return Drawer(
@@ -1092,6 +1130,11 @@ class _HorofHomePageState extends State<HorofHomePage> {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Translucent Sky Backdrop Painter
+// ---------------------------------------------------------------------------
+
+/// Renders soft decorative clouds, sparkles, and an arch motif behind content.
 class _SkyBackdropPainter extends CustomPainter {
   const _SkyBackdropPainter();
 

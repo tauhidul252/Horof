@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import '../alphabet_data.dart';
 import '../app_theme.dart';
 
+/// Compact interactive spotlight banner above the alphabet grid.
+///
+/// Guides first-time taps via a welcome prompt, then transitions to show the
+/// active letter preview, audio replay, prev/next navigation, and exploration
+/// progress across all 30 letters.
 class SpotlightStage extends StatelessWidget {
   final int? selectedIndex;
   final bool isPlaying;
@@ -23,6 +28,10 @@ class SpotlightStage extends StatelessWidget {
     required this.onPrevious,
     required this.onNext,
   });
+
+  // -------------------------------------------------------------------------
+  // Banner Container & Progress Overview
+  // -------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +76,10 @@ class SpotlightStage extends StatelessWidget {
       ),
     );
   }
+
+  // -------------------------------------------------------------------------
+  // Welcome Prompt (No Letter Selected Yet)
+  // -------------------------------------------------------------------------
 
   Widget _buildWelcomeStage(BuildContext context) {
     return Row(
@@ -159,6 +172,10 @@ class SpotlightStage extends StatelessWidget {
       ],
     );
   }
+
+  // -------------------------------------------------------------------------
+  // Active Letter Preview & Step Controls
+  // -------------------------------------------------------------------------
 
   Widget _buildActiveLetterStage(
     BuildContext context,
@@ -300,6 +317,10 @@ class SpotlightStage extends StatelessWidget {
     );
   }
 
+  // -------------------------------------------------------------------------
+  // Explored Progress Strip
+  // -------------------------------------------------------------------------
+
   Widget _buildProgressBar(double progress) {
     return Row(
       children: [
@@ -344,6 +365,7 @@ class SpotlightStage extends StatelessWidget {
   }
 }
 
+/// Compact circular navigation control used for previous/next stepping.
 class _NavCircleButton extends StatelessWidget {
   final Key buttonKey;
   final IconData icon;

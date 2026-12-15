@@ -6,6 +6,7 @@ import 'alphabet_data.dart';
 import 'app_language.dart';
 import 'app_theme.dart';
 
+/// Displays offline app details, feature list, developer contact, and version info.
 class AboutPage extends StatefulWidget {
   const AboutPage({super.key});
 
@@ -16,6 +17,10 @@ class AboutPage extends StatefulWidget {
 class _AboutPageState extends State<AboutPage> {
   static const String _contactEmail = 'tauhidulislam252@gmail.com';
   String _version = '1.0.0';
+
+  // -------------------------------------------------------------------------
+  // Lifecycle, Version Loading & Clipboard Helpers
+  // -------------------------------------------------------------------------
 
   @override
   void initState() {
@@ -53,6 +58,10 @@ class _AboutPageState extends State<AboutPage> {
         )
         .join(' • ');
   }
+
+  // -------------------------------------------------------------------------
+  // Main Scaffold & Top Navigation Bar
+  // -------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -149,6 +158,10 @@ class _AboutPageState extends State<AboutPage> {
       ),
     );
   }
+
+  // -------------------------------------------------------------------------
+  // Localized Body Content (Bangla & English)
+  // -------------------------------------------------------------------------
 
   Widget _buildBanglaContent() {
     return Column(
@@ -347,6 +360,10 @@ class _AboutPageState extends State<AboutPage> {
       ],
     );
   }
+
+  // -------------------------------------------------------------------------
+  // Reusable Presentation Cards
+  // -------------------------------------------------------------------------
 
   Widget _buildCopyEmailButton({required bool isBangla}) {
     return Padding(

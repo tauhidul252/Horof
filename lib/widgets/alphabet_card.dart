@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import '../app_theme.dart';
 
+/// Interactive 3D glossy card representing a single Arabic alphabet letter.
+///
+/// Displays tactile press feedback, active playback pulse, and an explored
+/// star indicator once the letter has been tapped.
 class AlphabetCard extends StatefulWidget {
   final int index;
   final String alphabet;
@@ -30,6 +34,10 @@ class AlphabetCard extends StatefulWidget {
 class _AlphabetCardState extends State<AlphabetCard> {
   bool _isPressed = false;
 
+  // -------------------------------------------------------------------------
+  // Gesture & Press Feedback
+  // -------------------------------------------------------------------------
+
   void _handleTapDown(TapDownDetails details) {
     setState(() => _isPressed = true);
   }
@@ -42,6 +50,10 @@ class _AlphabetCardState extends State<AlphabetCard> {
   void _handleTapCancel() {
     setState(() => _isPressed = false);
   }
+
+  // -------------------------------------------------------------------------
+  // Card Surface & Glossy Content
+  // -------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -207,6 +219,10 @@ class _AlphabetCardState extends State<AlphabetCard> {
       ),
     );
   }
+
+  // -------------------------------------------------------------------------
+  // Corner Status Badges
+  // -------------------------------------------------------------------------
 
   Widget _buildCornerBadge({
     required IconData icon,

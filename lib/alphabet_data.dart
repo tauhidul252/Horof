@@ -12,6 +12,7 @@ class ArabicLetter {
     required this.audioAsset,
   });
 
+  /// Returns the localized pronunciation label for the active language.
   String pronunciation({required bool isBangla}) => isBangla ? bangla : english;
 }
 

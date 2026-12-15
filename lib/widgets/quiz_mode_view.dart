@@ -4,6 +4,11 @@ import 'package:flutter/material.dart';
 import '../alphabet_data.dart';
 import '../app_theme.dart';
 
+/// Interactive "Listen & Find the Letter" mini-game for children.
+///
+/// Plays an Arabic letter sound, presents 4 colorful choices scaled to the
+/// screen viewport, tracks score/streak, and waits for a manual "Next" tap
+/// after each correct answer.
 class QuizModeView extends StatefulWidget {
   final bool isBangla;
   final bool isPlayingAudio;
@@ -33,11 +38,16 @@ class _QuizModeViewState extends State<QuizModeView> {
   int _score = 0;
   int _streak = 0;
 
+  // -------------------------------------------------------------------------
+  // Quiz Lifecycle & Round Generation
+  // -------------------------------------------------------------------------
+
   @override
   void initState() {
     super.initState();
     _rng = widget.random ?? Random();
     _initRoundData();
+    // Defer initial playback until after the first frame to avoid mutating parent state mid-build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         unawaited(widget.onPlayLetter(arabicAlphabetList[_targetIndex]));
@@ -99,6 +109,10 @@ class _QuizModeViewState extends State<QuizModeView> {
       });
     }
   }
+
+  // -------------------------------------------------------------------------
+  // Quiz Header, Audio Prompt & Responsive Choice Grid
+  // -------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -209,6 +223,8 @@ class _QuizModeViewState extends State<QuizModeView> {
           SizedBox(height: isCompactHeight ? 10 : 14),
           LayoutBuilder(
             builder: (context, constraints) {
+              // Scale card dimensions proportionally from viewport height so the "Next"
+              // CTA remains comfortably visible below the 2x2 grid on portrait phones.
               final availableWidth = constraints.maxWidth;
               final isWideLayout = availableWidth >= 560;
               final crossAxisCount = isWideLayout ? 4 : 2;
@@ -381,6 +397,7 @@ class _QuizModeViewState extends State<QuizModeView> {
   }
 }
 
+/// Compact rounded badge displaying current score or answer streak.
 class _StatPill extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
